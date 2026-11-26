@@ -1,0 +1,134 @@
+<a class="back" routerLink="/home">← Back to Home Dashboard</a>
+
+<div class="subnav">
+  <a routerLink="/borrow-book" routerLinkActive="active-link">Borrow a Book</a>
+  <a routerLink="/return-book" routerLinkActive="active-link">Return a Book</a>
+  <a routerLink="/borrow-records" routerLinkActive="active-link">Borrow Records</a>
+</div>
+
+<div class="card">
+  <h2>📥 Return a Book</h2>
+  <p class="muted">
+    Search by Borrow ID or Book ID, or select a book from the currently borrowed table below.
+  </p>
+
+  <div class="row">
+    <div style="max-width: 220px;">
+      <label for="searchType">Search By</label>
+      <select id="searchType" [(ngModel)]="searchType">
+        <option value="borrowId">Borrow ID</option>
+        <option value="bookId">Book ID</option>
+      </select>
+    </div>
+
+    <div>
+      <label for="returnSearchId">{{ searchType === 'borrowId' ? 'Borrow ID' : 'Book ID' }}</label>
+      <input
+        id="returnSearchId"
+        type="number"
+        min="1"
+        [(ngModel)]="searchId"
+        [placeholder]="searchType === 'borrowId' ? 'Enter Borrow ID (e.g. 1)' : 'Enter Book ID (e.g. 2)'"
+        (keyup.enter)="search()"
+      />
+    </div>
+
+    <button type="button" (click)="search()">Search</button>
+  </div>
+
+  <app-alert [text]="message()" [isError]="isError()" />
+
+  @if (selectedRecord(); as rec) {
+    <div class="detail-grid" data-testid="borrow-details-card">
+      <div class="detail-item">
+        <span class="detail-label">Borrow ID</span>
+        <span class="detail-value">#{{ rec.borrowId }}</span>
+      </div>
+      <div class="detail-item">
+        <span class="detail-label">Book</span>
+        <span class="detail-value">#{{ rec.bookId }} - {{ rec.bookName }}</span>
+      </div>
+      <div class="detail-item">
+        <span class="detail-label">Member</span>
+        <span class="detail-value">#{{ rec.memberId }} - {{ rec.memberName }}</span>
+      </div>
+      <div class="detail-item">
+        <span class="detail-label">Borrowed On</span>
+        <span class="detail-value">{{ rec.borrowedOn | date: 'mediumDate' }}</span>
+      </div>
+      <div class="detail-item">
+        <span class="detail-label">Due Date</span>
+        <span class="detail-value">{{ rec.dueDate }}</span>
+      </div>
+      <div class="detail-item">
+        <span class="detail-label">Status</span>
+        <span class="detail-value">
+          <span
+            class="badge"
+            [class.borrowed]="rec.status === 'Borrowed'"
+            [class.overdue]="rec.status === 'Overdue'"
+            [class.returned]="rec.status === 'Returned'"
+          >
+            {{ rec.status }}
+          </span>
+        </span>
+      </div>
+    </div>
+
+    @if (!rec.isReturned) {
+      <button type="button" [disabled]="returning()" (click)="confirmReturn()">
+        {{ returning() ? 'Processing Return...' : 'Confirm Return' }}
+      </button>
+    }
+  }
+</div>
+
+<div class="card">
+  <h2>Currently Borrowed Books</h2>
+  @if (loadingList()) {
+    <div class="spinner"></div>
+  } @else if (activeBorrows().length === 0) {
+    <p class="muted">No books are currently borrowed.</p>
+  } @else {
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Borrow ID</th>
+            <th>Book</th>
+            <th>Member</th>
+            <th>Borrowed On</th>
+            <th>Due Date</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (item of activeBorrows(); track item.borrowId) {
+            <tr>
+              <td>{{ item.borrowId }}</td>
+              <td><strong>#{{ item.bookId }} - {{ item.bookName }}</strong></td>
+              <td>#{{ item.memberId }} - {{ item.memberName }}</td>
+              <td>{{ item.borrowedOn | date: 'mediumDate' }}</td>
+              <td>{{ item.dueDate }}</td>
+              <td>
+                <span
+                  class="badge"
+                  [class.borrowed]="item.status === 'Borrowed'"
+                  [class.overdue]="item.status === 'Overdue'"
+                >
+                  {{ item.status }}
+                </span>
+              </td>
+              <td>
+                <button type="button" class="sm" (click)="selectFromTable(item)">
+                  Select to Return
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>

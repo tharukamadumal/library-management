@@ -1,0 +1,97 @@
+<a class="back" routerLink="/home">← Back to Home Dashboard</a>
+
+<div class="subnav">
+  <a routerLink="/borrow-book" routerLinkActive="active-link">Borrow a Book</a>
+  <a routerLink="/return-book" routerLinkActive="active-link">Return a Book</a>
+  <a routerLink="/borrow-records" routerLinkActive="active-link">Borrow Records</a>
+</div>
+
+<div class="card">
+  <h2>📤 Borrow a Book</h2>
+  <p class="muted">
+    Select an active member and an available book from the dropdowns, or enter a Member ID / Book ID directly.
+  </p>
+
+  <app-alert [text]="message()" [isError]="isError()" />
+
+  <form #f="ngForm" (ngSubmit)="submit(f)">
+    <div class="grid-2">
+      <div>
+        <label for="memberDropdown">Select Active Member</label>
+        <select
+          id="memberDropdown"
+          name="memberDropdown"
+          [ngModel]="memberId"
+          (ngModelChange)="onMemberSelectChange($event)"
+        >
+          <option [ngValue]="null">-- Choose an active member --</option>
+          @for (m of activeMembers(); track m.memberId) {
+            <option [ngValue]="m.memberId">
+              #{{ m.memberId }} - {{ m.firstName }} {{ m.lastName }} ({{ m.mobileNumber }})
+            </option>
+          }
+        </select>
+      </div>
+
+      <div>
+        <label for="memberId">Or Enter Member ID</label>
+        <input
+          id="memberId"
+          name="memberId"
+          type="number"
+          min="1"
+          required
+          [(ngModel)]="memberId"
+          placeholder="Enter Member ID"
+        />
+      </div>
+
+      <div>
+        <label for="bookDropdown">Select Available Book</label>
+        <select
+          id="bookDropdown"
+          name="bookDropdown"
+          [ngModel]="bookId"
+          (ngModelChange)="onBookSelectChange($event)"
+        >
+          <option [ngValue]="null">-- Choose an available book --</option>
+          @for (b of availableBooks(); track b.bookId) {
+            <option [ngValue]="b.bookId">
+              #{{ b.bookId }} - {{ b.bookName }} ({{ b.bookAuthor }})
+            </option>
+          }
+        </select>
+      </div>
+
+      <div>
+        <label for="bookId">Or Enter Book ID</label>
+        <input
+          id="bookId"
+          name="bookId"
+          type="number"
+          min="1"
+          required
+          [(ngModel)]="bookId"
+          placeholder="Enter Book ID"
+        />
+      </div>
+
+      <div>
+        <label for="dueDate">Due Date (Defaults to +14 days)</label>
+        <input
+          id="dueDate"
+          name="dueDate"
+          type="date"
+          required
+          [(ngModel)]="dueDate"
+        />
+      </div>
+    </div>
+
+    <div>
+      <button type="submit" [disabled]="f.invalid || !memberId || !bookId || saving()">
+        {{ saving() ? 'Issuing Book...' : 'Borrow Book' }}
+      </button>
+    </div>
+  </form>
+</div>

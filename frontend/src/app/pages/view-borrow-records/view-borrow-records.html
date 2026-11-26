@@ -1,0 +1,109 @@
+<a class="back" routerLink="/home">← Back to Home Dashboard</a>
+
+<div class="subnav">
+  <a routerLink="/borrow-book" routerLinkActive="active-link">Borrow a Book</a>
+  <a routerLink="/return-book" routerLinkActive="active-link">Return a Book</a>
+  <a routerLink="/borrow-records" routerLinkActive="active-link">Borrow Records</a>
+</div>
+
+<div class="card">
+  <div class="page-header">
+    <h2>📋 Borrow History & Overdue Records</h2>
+    <div>
+      <label for="statusSelect" style="margin: 0 8px 0 0; display: inline-block;">Filter:</label>
+      <select
+        id="statusSelect"
+        style="width: auto; min-width: 190px;"
+        [(ngModel)]="selectedStatus"
+        (change)="loadRecords()"
+      >
+        <option value="all">All Records</option>
+        <option value="borrowed">Currently Borrowed</option>
+        <option value="returned">Returned</option>
+        <option value="overdue">Overdue</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Filter Tabs -->
+  <div class="tabs" role="tablist">
+    <button
+      type="button"
+      class="tab-btn"
+      [class.active]="selectedStatus === 'all'"
+      (click)="setFilter('all')"
+    >
+      All Records
+    </button>
+    <button
+      type="button"
+      class="tab-btn"
+      [class.active]="selectedStatus === 'borrowed'"
+      (click)="setFilter('borrowed')"
+    >
+      Currently Borrowed
+    </button>
+    <button
+      type="button"
+      class="tab-btn"
+      [class.active]="selectedStatus === 'returned'"
+      (click)="setFilter('returned')"
+    >
+      Returned
+    </button>
+    <button
+      type="button"
+      class="tab-btn"
+      [class.active]="selectedStatus === 'overdue'"
+      (click)="setFilter('overdue')"
+    >
+      Overdue
+    </button>
+  </div>
+
+  <app-alert [text]="error()" [isError]="true" />
+
+  @if (loading()) {
+    <div class="spinner"></div>
+  } @else if (records().length === 0) {
+    <p class="muted">No borrow records found for this filter.</p>
+  } @else {
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Borrow ID</th>
+            <th>Book ID & Name</th>
+            <th>Member ID & Name</th>
+            <th>Borrowed On</th>
+            <th>Due Date</th>
+            <th>Return Date</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (r of records(); track r.borrowId) {
+            <tr>
+              <td>{{ r.borrowId }}</td>
+              <td><strong>#{{ r.bookId }} - {{ r.bookName }}</strong></td>
+              <td>#{{ r.memberId }} - {{ r.memberName }}</td>
+              <td>{{ r.borrowedOn | date: 'mediumDate' }}</td>
+              <td>{{ r.dueDate }}</td>
+              <td>{{ r.returnDate ? (r.returnDate | date: 'mediumDate') : '—' }}</td>
+              <td>
+                <span
+                  class="badge"
+                  [class.borrowed]="r.status === 'Borrowed'"
+                  [class.returned]="r.status === 'Returned'"
+                  [class.overdue]="r.status === 'Overdue'"
+                >
+                  {{ r.status }}
+                </span>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>

@@ -1,0 +1,80 @@
+<a class="back" routerLink="/home">← Back to Home Dashboard</a>
+
+<div class="subnav">
+  <a routerLink="/members" routerLinkActive="active-link">View All Members</a>
+  <a routerLink="/add-member" routerLinkActive="active-link">Add New Member</a>
+  <a routerLink="/edit-member" routerLinkActive="active-link">Edit Member</a>
+</div>
+
+<div class="card">
+  <h2>👤 Add New Member</h2>
+
+  <app-alert [text]="message()" [isError]="isError()" />
+
+  <form #f="ngForm" (ngSubmit)="submit(f)">
+    <div class="grid-2">
+      <div>
+        <label for="firstName">First Name</label>
+        <input
+          id="firstName"
+          name="firstName"
+          type="text"
+          required
+          maxlength="60"
+          [(ngModel)]="firstName"
+          #fnCtrl="ngModel"
+          placeholder="e.g. Nimal"
+        />
+        @if (fnCtrl.invalid && fnCtrl.touched) {
+          <div class="field-error">First Name is required (max 60 characters)</div>
+        }
+      </div>
+
+      <div>
+        <label for="lastName">Last Name</label>
+        <input
+          id="lastName"
+          name="lastName"
+          type="text"
+          required
+          maxlength="60"
+          [(ngModel)]="lastName"
+          #lnCtrl="ngModel"
+          placeholder="e.g. Perera"
+        />
+        @if (lnCtrl.invalid && lnCtrl.touched) {
+          <div class="field-error">Last Name is required (max 60 characters)</div>
+        }
+      </div>
+
+      <div>
+        <label for="mobileNumber">Mobile Number (10 digits)</label>
+        <input
+          id="mobileNumber"
+          name="mobileNumber"
+          type="text"
+          required
+          pattern="^[0-9]{10}$"
+          maxlength="10"
+          [(ngModel)]="mobileNumber"
+          #mobCtrl="ngModel"
+          placeholder="e.g. 0771234567"
+        />
+        @if (mobCtrl.invalid && mobCtrl.touched) {
+          <div class="field-error">Mobile Number must be exactly 10 digits</div>
+        }
+      </div>
+    </div>
+
+    <label class="checkbox">
+      <input type="checkbox" name="isActive" [(ngModel)]="isActive" />
+      Active Status
+    </label>
+
+    <div>
+      <button type="submit" [disabled]="f.invalid || saving()">
+        {{ saving() ? 'Saving...' : 'Save Member' }}
+      </button>
+    </div>
+  </form>
+</div>

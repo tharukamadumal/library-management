@@ -1,0 +1,159 @@
+{
+  "info": {
+    "name": "Library Management System API",
+    "_postman_id": "a6f9c7b1-2345-4c89-9abc-def012345678",
+    "description": "Postman collection for the Library Management System REST API (Users, Dashboard, Books, Members, Borrow & Return).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Dashboard Summary",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/library-mgt-service/dashboard/summary"
+      }
+    },
+    {
+      "name": "2. User Login (200 OK)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"userName\": \"admin\",\n  \"password\": \"admin123\"\n}"
+        },
+        "url": "{{baseUrl}}/api/library-mgt-service/user/login"
+      }
+    },
+    {
+      "name": "3. User Login - Inactive User (403 Forbidden)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"userName\": \"suspended\",\n  \"password\": \"suspended123\"\n}"
+        },
+        "url": "{{baseUrl}}/api/library-mgt-service/user/login"
+      }
+    },
+    {
+      "name": "4. Register User Account (201 Created)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"userName\": \"assistant\",\n  \"password\": \"pass123\",\n  \"isActive\": true\n}"
+        },
+        "url": "{{baseUrl}}/api/library-mgt-service/user/register"
+      }
+    },
+    {
+      "name": "5. Get All Books",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/library-mgt-service/book/getAll"
+      }
+    },
+    {
+      "name": "6. Filter Books (Category=IT, Available=true)",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/library-mgt-service/book/getAll?category=IT&isAvailable=true"
+      }
+    },
+    {
+      "name": "7. Save New Book (201 Created)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"bookName\": \"Refactoring\",\n  \"bookAuthor\": \"Martin Fowler\",\n  \"category\": \"IT\",\n  \"isbn\": \"9780134757599\",\n  \"isAvailable\": true\n}"
+        },
+        "url": "{{baseUrl}}/api/library-mgt-service/book/save"
+      }
+    },
+    {
+      "name": "8. Get All Members",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/library-mgt-service/member/getAll"
+      }
+    },
+    {
+      "name": "9. Save New Member (201 Created)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"firstName\": \"Dilani\",\n  \"lastName\": \"Bandara\",\n  \"mobileNumber\": \"0778889990\",\n  \"isActive\": true\n}"
+        },
+        "url": "{{baseUrl}}/api/library-mgt-service/member/save"
+      }
+    },
+    {
+      "name": "10. Borrow Unavailable Book (409 Conflict)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"bookId\": 2,\n  \"memberId\": 1\n}"
+        },
+        "url": "{{baseUrl}}/api/library-mgt-service/borrow/save"
+      }
+    },
+    {
+      "name": "11. Borrow by Inactive Member (400 Bad Request)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"bookId\": 1,\n  \"memberId\": 4\n}"
+        },
+        "url": "{{baseUrl}}/api/library-mgt-service/borrow/save"
+      }
+    },
+    {
+      "name": "12. Borrow Available Book (201 Created)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"bookId\": 3,\n  \"memberId\": 1\n}"
+        },
+        "url": "{{baseUrl}}/api/library-mgt-service/borrow/save"
+      }
+    },
+    {
+      "name": "13. Return Borrowed Book (200 OK)",
+      "request": {
+        "method": "PATCH",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"bookId\": 3\n}"
+        },
+        "url": "{{baseUrl}}/api/library-mgt-service/borrow/return"
+      }
+    },
+    {
+      "name": "14. Get All Borrow Records",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/library-mgt-service/borrow/getAll"
+      }
+    }
+  ]
+}

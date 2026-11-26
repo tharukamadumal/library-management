@@ -1,0 +1,88 @@
+<div class="dashboard-hero">
+  <div class="hero-text">
+    <span class="welcome-chip">
+      👋 Welcome back, {{ authService.currentUser()?.userName || 'Librarian' }}
+    </span>
+    <h1>Library Management System</h1>
+    <p class="muted">
+      Real-time catalog metrics, member management, and lending operations.
+    </p>
+  </div>
+  <div class="hero-quick-actions">
+    <a class="btn sm" routerLink="/borrow-book">📤 Quick Borrow</a>
+    <a class="btn secondary sm" routerLink="/return-book">📥 Quick Return</a>
+  </div>
+</div>
+
+<app-alert [text]="error()" [isError]="true" />
+
+<!-- Quick Summary Cards (Top Row) with Animated JS Counters -->
+<section class="summary-grid" aria-label="Dashboard Summary">
+  <div class="summary-card total" data-testid="summary-total-books">
+    <div class="summary-top">
+      <span class="summary-label">Total Books</span>
+      <span class="summary-icon">📚</span>
+    </div>
+    <span class="summary-value">{{ animatedSummary().totalBooks }}</span>
+    <span class="summary-meta">Books in catalog</span>
+  </div>
+
+  <div class="summary-card available" data-testid="summary-available-books">
+    <div class="summary-top">
+      <span class="summary-label">Available Books</span>
+      <span class="summary-icon">✅</span>
+    </div>
+    <span class="summary-value">{{ animatedSummary().availableBooks }}</span>
+    <span class="summary-meta">Ready to borrow</span>
+  </div>
+
+  <div class="summary-card members" data-testid="summary-active-members">
+    <div class="summary-top">
+      <span class="summary-label">Active Members</span>
+      <span class="summary-icon">👥</span>
+    </div>
+    <span class="summary-value">{{ animatedSummary().activeMembers }}</span>
+    <span class="summary-meta">Of {{ animatedSummary().totalMembers }} registered members</span>
+  </div>
+
+  <div class="summary-card borrowed" data-testid="summary-borrowed-books">
+    <div class="summary-top">
+      <span class="summary-label">Currently Borrowed Books</span>
+      <span class="summary-icon">⏳</span>
+    </div>
+    <span class="summary-value">{{ animatedSummary().currentlyBorrowedBooks }}</span>
+    <span class="summary-meta">
+      @if (summary().overdueBooks > 0) {
+        <span class="overdue-pill">⚠️ {{ summary().overdueBooks }} Overdue</span>
+      } @else {
+        All on schedule
+      }
+    </span>
+  </div>
+</section>
+
+<!-- 6 Primary Navigation Cards Grid with 3D Tilt & Spotlight Hover -->
+<section class="grid" aria-label="Primary Navigation">
+  @for (card of cards; track card.title; let i = $index) {
+    <div
+      class="tile-card"
+      [attr.data-accent]="card.accent"
+      [style.animation-delay]="(i * 0.06) + 's'"
+      (mousemove)="onCardMouseMove($event)"
+      (mouseleave)="onCardMouseLeave($event)"
+    >
+      <a class="tile-main" [routerLink]="card.link">
+        <div class="icon-badge">{{ card.icon }}</div>
+        <span class="tile-title">{{ card.title }}</span>
+        <span class="tile-subtitle">{{ card.subtitle }}</span>
+      </a>
+      @if (card.subLinks?.length) {
+        <div class="tile-actions">
+          @for (sub of card.subLinks; track sub.link) {
+            <a class="tile-chip" [routerLink]="sub.link">{{ sub.label }}</a>
+          }
+        </div>
+      }
+    </div>
+  }
+</section>

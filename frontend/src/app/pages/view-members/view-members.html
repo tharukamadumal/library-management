@@ -1,0 +1,88 @@
+<a class="back" routerLink="/home">← Back to Home Dashboard</a>
+
+<div class="subnav">
+  <a routerLink="/members" routerLinkActive="active-link">View All Members</a>
+  <a routerLink="/add-member" routerLinkActive="active-link">Add New Member</a>
+  <a routerLink="/edit-member" routerLinkActive="active-link">Edit Member</a>
+</div>
+
+<div class="card">
+  <div class="page-header">
+    <h2>👥 All Members</h2>
+    <a class="btn sm" routerLink="/add-member">+ Add New Member</a>
+  </div>
+
+  <div class="filter-bar">
+    <div>
+      <label for="memberSearch">Search (Name / Mobile Number)</label>
+      <input
+        id="memberSearch"
+        type="text"
+        [(ngModel)]="searchText"
+        placeholder="Search by first/last name or mobile..."
+        (keyup.enter)="loadMembers()"
+      />
+    </div>
+
+    <div>
+      <label for="statusFilter">Member Status</label>
+      <select id="statusFilter" [(ngModel)]="selectedStatus" (change)="loadMembers()">
+        <option value="All">All Statuses</option>
+        <option value="true">Active Only</option>
+        <option value="false">Inactive Only</option>
+      </select>
+    </div>
+
+    <div class="filter-actions">
+      <button type="button" (click)="loadMembers()">Search</button>
+      <button type="button" class="secondary" (click)="resetFilters()">Reset</button>
+    </div>
+  </div>
+
+  <app-alert [text]="error()" [isError]="true" />
+
+  @if (loading()) {
+    <div class="spinner"></div>
+  } @else if (members().length === 0) {
+    <p class="muted">No members available.</p>
+  } @else {
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Member ID</th>
+            <th>Full Name</th>
+            <th>Mobile Number</th>
+            <th>Status</th>
+            <th>Created On</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (m of members(); track m.memberId) {
+            <tr>
+              <td>{{ m.memberId }}</td>
+              <td><strong>{{ m.firstName }} {{ m.lastName }}</strong></td>
+              <td><code>{{ m.mobileNumber }}</code></td>
+              <td>
+                <span
+                  class="badge"
+                  [class.active]="m.isActive"
+                  [class.inactive]="!m.isActive"
+                >
+                  {{ m.isActive ? 'Active' : 'Inactive' }}
+                </span>
+              </td>
+              <td>{{ m.createdOn | date: 'mediumDate' }}</td>
+              <td>
+                <a class="btn secondary sm" [routerLink]="['/edit-member']" [queryParams]="{ id: m.memberId }">
+                  Edit
+                </a>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>

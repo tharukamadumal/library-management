@@ -1,0 +1,138 @@
+  #### 1. user_accounts (UserAccounts)
+  
+   Column (SQL)                   │ JSON Field                     │ Type                          │ Constraints                   │ Notes
+  ────────────────────────────────┼────────────────────────────────┼───────────────────────────────┼───────────────────────────────┼───────────────────────────────────────────────
+   user_id                        │ userId                         │ SERIAL                        │ PRIMARY KEY                   │ Auto-increment
+   user_name                      │ userName                       │ VARCHAR(50)                   │ NOT NULL, UNIQUE              │ Used for login
+   password                       │ password                       │ VARCHAR(255)                  │ NOT NULL                      │ Checked on login (never returned in GET APIs)
+   is_active                      │ isActive                       │ BOOLEAN                       │ NOT NULL DEFAULT true         │ Inactive users cannot log in
+   created_on                     │ createdOn                      │ TIMESTAMPTZ                   │ NOT NULL DEFAULT NOW()        │ Auto timestamp
+  
+  #### 2. books (Books)
+  
+   Column (SQL)                  │ JSON Field                    │ Type                          │ Constraints                   │ Notes
+  ───────────────────────────────┼───────────────────────────────┼───────────────────────────────┼───────────────────────────────┼─────────────────────────────────────────────────
+   book_id                       │ bookId                        │ SERIAL                        │ PRIMARY KEY                   │ Auto-increment
+   book_name                     │ bookName                      │ VARCHAR(150)                  │ NOT NULL                      │ Title of the book
+   book_author                   │ bookAuthor                    │ VARCHAR(100)                  │ NOT NULL                      │ Author name
+   category                      │ category                      │ VARCHAR(50)                   │ NOT NULL                      │ e.g., Fiction, Science, History, IT
+   isbn                          │ isbn                          │ VARCHAR(20)                   │ NOT NULL, UNIQUE              │ Unique book identifier
+   is_available                  │ isAvailable                   │ BOOLEAN                       │ NOT NULL DEFAULT true         │ Becomes false when borrowed, true when returned
+   created_on                    │ createdOn                     │ TIMESTAMPTZ                   │ NOT NULL DEFAULT NOW()        │ Auto timestamp
+  
+  #### 3. members (Members)
+  
+   Column (SQL)                     │ JSON Field                       │ Type                             │ Constraints                     │ Notes
+  ──────────────────────────────────┼──────────────────────────────────┼──────────────────────────────────┼─────────────────────────────────┼──────────────────────────────────────
+   member_id                        │ memberId                         │ SERIAL                           │ PRIMARY KEY                     │ Auto-increment
+   first_name                       │ firstName                        │ VARCHAR(60)                      │ NOT NULL                        │ Member first name
+   last_name                        │ lastName                         │ VARCHAR(60)                      │ NOT NULL                        │ Member last name
+   mobile_number                    │ mobileNumber                     │ VARCHAR(15)                      │ NOT NULL, UNIQUE                │ Validated (e.g., 10 digits)
+   is_active                        │ isActive                         │ BOOLEAN                          │ NOT NULL DEFAULT true           │ Inactive members cannot borrow books
+   created_on                       │ createdOn                        │ TIMESTAMPTZ                      │ NOT NULL DEFAULT NOW()          │ Auto timestamp
+  
+  #### 4. borrow_records (BorrowRecords)
+  
+   Column (SQL)                    │ JSON Field                     │ Type                           │ Constraints                        │ Notes
+  ─────────────────────────────────┼────────────────────────────────┼────────────────────────────────┼────────────────────────────────────┼────────────────────────────────────────
+   borrow_id                       │ borrowId                       │ SERIAL                         │ PRIMARY KEY                        │ Auto-increment
+   book_id                         │ bookId                         │ INTEGER                        │ NOT NULL, FK -> books(book_id)     │ Book being borrowed
+   member_id                       │ memberId                       │ INTEGER                        │ NOT NULL, FK -> members(member_id) │ Member borrowing the book
+   borrowed_on                     │ borrowedOn                     │ TIMESTAMPTZ                    │ NOT NULL DEFAULT NOW()             │ When the book was borrowed
+   due_date                        │ dueDate                        │ DATE                           │ NOT NULL                           │ Expected return date
+   return_date                     │ returnDate                     │ TIMESTAMPTZ                    │ NULL                               │ NULL while borrowed; set when returned
+   is_returned                     │ isReturned                     │ BOOLEAN                        │ NOT NULL DEFAULT false             │ false on borrow, true on return
+  ──────
+
+UI should have, 
+  ──────
+  ### 1. Authentication Pages (UserAccounts)
+  
+  • Login Page (/login)
+      • Inputs: Username, Password, and a Login button.
+      • Shows error alert for invalid credentials (401) or inactive user (403).
+      • On success, stores user session/token and redirects to the Home Dashboard.
+  • Create User Account Page (/register or Admin user page)
+      • Inputs: Username, Password, Confirm Password, Active Status checkbox.
+      • Calls POST /api/service/user/register.
+  • Top Navigation Bar
+      • Shows logged-in userName, a Home link, and a Logout button.
+      
+  ──────
+  ### 2. Home Dashboard Page (/home)
+  
+  • Quick Summary Cards (Top Row):
+      • Total Books, Available Books, Active Members, Currently Borrowed Books (fetched from a GET /api/service/dashboard/summary API — great for validating UI numbers against SQL
+      COUNT queries!).
+  • Navigation Cards (Grid, just like Student Management):
+      1. Manage Books (Add / Edit / View & Filter Books)  
+      2. Manage Members (Add / Edit / View Members)     
+      3. Borrow a Book (Issue a book to a member)  
+      4. Return a Book (Process book return)     
+      5. Borrow History & Overdue Records (View all lending records)
+      6. User Accounts (Add / View system users)
+      
+  ──────
+  ### 3. Books Features (Books)
+  
+  • Page 1: Add New Book (/add-book)
+      • Form fields:
+          • Book Name (text input)
+          • Book Author (text input)
+          • Category (dropdown <select>: Fiction, Science, History, IT, Biography)
+          • ISBN (text input) 
+          • Is Available (checkbox, default checked) 
+      • Displays success banner or validation/duplicate ISBN error (400 / 409).
+  • Page 2: Edit Book (/edit-book)
+      • Search by Book ID (or ISBN) → loads details into an editable form → Update Book (PATCH) or Delete Book (DELETE with confirmation).
+  • Page 3: View & Filter Books (/books) 
+      • Filter Bar above table:
+          • Search input (by Book Name / Author)
+          • Category dropdown (All, Fiction, Science, etc.)
+          • Availability filter (All, Available Only, Borrowed Only) 
+          • Search / Reset buttons (calls GET /api/service/book/getAll?category=...&isAvailable=...)
+      • Table columns: Book ID, Book Name, Author, Category, ISBN, Availability Badge (Available green / Borrowed red), Created On.
+  
+  ──────
+  ### 4. Members Features (Members) 
+  
+  • Page 4: Add New Member (/add-member)
+      • Form fields: First Name, Last Name, Mobile Number, Active Status checkbox. 
+      • Validates 10-digit mobile number and unique check (409 if mobile already exists).
+  • Page 5: Edit Member (/edit-member)   
+      • Search by Member ID → edit First Name, Last Name, Mobile Number, or toggle Is Active → Update Member (PATCH).
+  • Page 6: View All Members (/members) 
+      • Filter by Active / Inactive status. 
+      • Table columns: Member ID, Full Name, Mobile Number, Status Badge, Created On. 
+  
+  ──────
+  ### 5. Borrow & Return Features (BorrowRecords)
+  
+  • Page 7: Borrow a Book (/borrow-book)
+      • Form fields: 
+          • Member (Select dropdown of active members or enter Member ID) 
+          • Book (Select dropdown of available books or enter Book ID)
+          • Due Date (Date picker, defaults to +14 days from today)
+      • Submit (POST /api/service/borrow/save):
+          • Creates record in borrow_records and marks the book isAvailable = false.
+          • Displays error if member is inactive or book is already borrowed.
+  
+  • Page 8: Return a Book (/return-book)
+      • Search by Borrow ID or Book ID (or pick from a table of currently borrowed books). 
+      • Displays Borrow Details (Book Name, Member Name, Borrowed On, Due Date). 
+      • Confirm Return button (PATCH /api/service/borrow/return):
+          • Sets returnDate to current timestamp, isReturned = true, and flips books.is_available = true.
+             
+  • Page 9: View Borrow Records (/borrow-records) 
+      • Filter Tabs / Dropdown: All Records | Currently Borrowed | Returned | Overdue. 
+      • Table columns: Borrow ID, Book ID & Name, Member ID & Name, Borrowed On, Due Date, Return Date, Status (Borrowed, Returned, or Overdue).
+
+
+  ### Great Business Rules This Enables for Playwright Testing
+  
+  1. Cannot borrow an unavailable book: If books.is_available = false, POST /borrow returns 409 Conflict ("Book is currently not available").
+  2. Cannot borrow if member is inactive: If members.is_active = false, POST /borrow returns 400 Bad Request ("Inactive member cannot borrow books").
+  3. Auto-sync on Borrow & Return:
+      • Borrowing a book inserts into borrow_records and updates books.is_available = false.
+      • Returning a book sets is_returned = true, return_date = NOW() and updates books.is_available = true. 
+

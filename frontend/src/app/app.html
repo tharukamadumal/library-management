@@ -1,0 +1,41 @@
+@if (authService.currentUser(); as user) {
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-group">
+        <a class="brand" routerLink="/home">
+          <span class="brand-logo">📚</span>
+          <span>Library Management</span>
+        </a>
+        <nav class="main-nav">
+          <a routerLink="/home" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Home</a>
+          <a routerLink="/books" routerLinkActive="active">Books</a>
+          <a routerLink="/members" routerLinkActive="active">Members</a>
+          <a routerLink="/borrow-book" routerLinkActive="active">Borrow</a>
+          <a routerLink="/return-book" routerLinkActive="active">Return</a>
+          <a routerLink="/borrow-records" routerLinkActive="active">Borrow Records</a>
+          <a routerLink="/register" routerLinkActive="active">Users</a>
+        </nav>
+      </div>
+
+      <div class="user-panel">
+        <button
+          type="button"
+          class="theme-btn"
+          (click)="toggleTheme()"
+          [title]="isDark() ? 'Switch to Light Mode' : 'Switch to Dark Mode'"
+        >
+          {{ isDark() ? '☀️' : '🌙' }}
+        </button>
+        <span class="user-badge" data-testid="logged-in-username">
+          <span class="status-dot"></span>
+          👤 {{ user.userName }}
+        </span>
+        <button type="button" class="logout-btn" (click)="logout()">Logout</button>
+      </div>
+    </div>
+  </header>
+}
+
+<main class="container">
+  <router-outlet />
+</main>

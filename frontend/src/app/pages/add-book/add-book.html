@@ -1,0 +1,88 @@
+<a class="back" routerLink="/home">← Back to Home Dashboard</a>
+
+<div class="subnav">
+  <a routerLink="/books" routerLinkActive="active-link">View & Filter Books</a>
+  <a routerLink="/add-book" routerLinkActive="active-link">Add New Book</a>
+  <a routerLink="/edit-book" routerLinkActive="active-link">Edit / Delete Book</a>
+</div>
+
+<div class="card">
+  <h2>📘 Add New Book</h2>
+
+  <app-alert [text]="message()" [isError]="isError()" />
+
+  <form #f="ngForm" (ngSubmit)="submit(f)">
+    <div class="grid-2">
+      <div>
+        <label for="bookName">Book Name</label>
+        <input
+          id="bookName"
+          name="bookName"
+          type="text"
+          required
+          maxlength="150"
+          [(ngModel)]="bookName"
+          #nameCtrl="ngModel"
+          placeholder="e.g. Clean Architecture"
+        />
+        @if (nameCtrl.invalid && nameCtrl.touched) {
+          <div class="field-error">Book Name is required (max 150 characters)</div>
+        }
+      </div>
+
+      <div>
+        <label for="bookAuthor">Book Author</label>
+        <input
+          id="bookAuthor"
+          name="bookAuthor"
+          type="text"
+          required
+          maxlength="100"
+          [(ngModel)]="bookAuthor"
+          #authorCtrl="ngModel"
+          placeholder="e.g. Robert C. Martin"
+        />
+        @if (authorCtrl.invalid && authorCtrl.touched) {
+          <div class="field-error">Book Author is required (max 100 characters)</div>
+        }
+      </div>
+
+      <div>
+        <label for="category">Category</label>
+        <select id="category" name="category" required [(ngModel)]="category">
+          @for (cat of categories; track cat) {
+            <option [value]="cat">{{ cat }}</option>
+          }
+        </select>
+      </div>
+
+      <div>
+        <label for="isbn">ISBN</label>
+        <input
+          id="isbn"
+          name="isbn"
+          type="text"
+          required
+          maxlength="20"
+          [(ngModel)]="isbn"
+          #isbnCtrl="ngModel"
+          placeholder="e.g. 9780134494166"
+        />
+        @if (isbnCtrl.invalid && isbnCtrl.touched) {
+          <div class="field-error">Unique ISBN is required (max 20 characters)</div>
+        }
+      </div>
+    </div>
+
+    <label class="checkbox">
+      <input type="checkbox" name="isAvailable" [(ngModel)]="isAvailable" />
+      Is Available
+    </label>
+
+    <div>
+      <button type="submit" [disabled]="f.invalid || saving()">
+        {{ saving() ? 'Saving...' : 'Save Book' }}
+      </button>
+    </div>
+  </form>
+</div>

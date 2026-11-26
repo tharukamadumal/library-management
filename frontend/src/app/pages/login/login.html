@@ -1,0 +1,121 @@
+<div class="login-wrapper">
+  <!-- Left Hero Showcase Panel -->
+  <div class="login-hero">
+    <div class="hero-floating-books" aria-hidden="true">
+      <span class="float-item f-1">📘</span>
+      <span class="float-item f-2">📗</span>
+      <span class="float-item f-3">📙</span>
+      <span class="float-item f-4">🎓</span>
+    </div>
+
+    <div class="hero-badge">✨ Smart Digital Catalog</div>
+    <h1>Library Management System</h1>
+    <p class="hero-desc">
+      Seamlessly manage books, members, borrowing workflows, returns, and overdue tracking in real time.
+    </p>
+
+    <div class="hero-features">
+      <div class="feature-pill">
+        <span class="feature-icon">⚡</span>
+        <div>
+          <strong>Real-Time Sync</strong>
+          <span>Auto-updates book availability on borrow & return</span>
+        </div>
+      </div>
+      <div class="feature-pill">
+        <span class="feature-icon">🔍</span>
+        <div>
+          <strong>Instant Search & Filters</strong>
+          <span>Filter by category, availability, or member status</span>
+        </div>
+      </div>
+      <div class="feature-pill">
+        <span class="feature-icon">🛡️</span>
+        <div>
+          <strong>Role & Status Validation</strong>
+          <span>Active member & user account enforcement</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right Glass Login Form Card -->
+  <div class="login-card card" [class.shake-card]="shakeCard()">
+    <div class="login-card-header">
+      <div class="login-icon-ring">🔐</div>
+      <h2>Welcome Back</h2>
+      <p class="muted">Sign in with your user account to continue</p>
+    </div>
+
+    <app-alert [text]="message()" [isError]="isError()" />
+
+    <form #f="ngForm" (ngSubmit)="submit(f)">
+      <label for="userName">Username</label>
+      <div class="input-icon-wrap">
+        <span class="input-prefix">👤</span>
+        <input
+          id="userName"
+          name="userName"
+          type="text"
+          required
+          maxlength="50"
+          [(ngModel)]="userName"
+          #nameCtrl="ngModel"
+          placeholder="Enter username (e.g. admin)"
+        />
+      </div>
+      @if (nameCtrl.invalid && nameCtrl.touched) {
+        <div class="field-error">Username is required</div>
+      }
+
+      <label for="password">Password</label>
+      <div class="input-icon-wrap">
+        <span class="input-prefix">🔑</span>
+        <input
+          id="password"
+          name="password"
+          [type]="showPassword() ? 'text' : 'password'"
+          required
+          [(ngModel)]="password"
+          #passCtrl="ngModel"
+          placeholder="Enter password"
+        />
+        <button
+          type="button"
+          class="eye-toggle"
+          (click)="togglePassword()"
+          [title]="showPassword() ? 'Hide password' : 'Show password'"
+        >
+          {{ showPassword() ? '🙈' : '👁️' }}
+        </button>
+      </div>
+      @if (passCtrl.invalid && passCtrl.touched) {
+        <div class="field-error">Password is required</div>
+      }
+
+      <button type="submit" class="login-submit-btn" [disabled]="f.invalid || loading()">
+        @if (loading()) {
+          <span class="btn-spinner"></span>
+          <span>Signing in...</span>
+        } @else {
+          <span>Login to Dashboard →</span>
+        }
+      </button>
+    </form>
+
+    <div class="demo-box">
+      <span class="demo-label">Quick Demo Fill:</span>
+      <div class="demo-pills">
+        <button type="button" class="demo-chip active-demo" (click)="fillDemo('admin', 'admin123')">
+          ✅ admin (Active)
+        </button>
+        <button type="button" class="demo-chip" (click)="fillDemo('librarian', 'lib123')">
+          📘 librarian
+        </button>
+        <button type="button" class="demo-chip danger-demo" (click)="fillDemo('suspended', 'suspended123')">
+          🚫 suspended (403)
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

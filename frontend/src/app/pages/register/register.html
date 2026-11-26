@@ -1,0 +1,121 @@
+<a class="back" routerLink="/home">← Back to Home Dashboard</a>
+
+<div class="card">
+  <h2>👤 Create User Account</h2>
+  <p class="muted">Register a new system user account or manage existing accounts below.</p>
+
+  <app-alert [text]="message()" [isError]="isError()" />
+
+  <form #f="ngForm" (ngSubmit)="submit(f)">
+    <div class="grid-2">
+      <div>
+        <label for="userName">Username</label>
+        <input
+          id="userName"
+          name="userName"
+          type="text"
+          required
+          maxlength="50"
+          [(ngModel)]="userName"
+          #uCtrl="ngModel"
+          placeholder="Enter unique username"
+        />
+        @if (uCtrl.invalid && uCtrl.touched) {
+          <div class="field-error">Username is required (max 50 characters)</div>
+        }
+      </div>
+
+      <div>
+        <label for="password">Password</label>
+        <input
+          id="password"
+          name="password"
+          type="password"
+          required
+          maxlength="255"
+          [(ngModel)]="password"
+          #pCtrl="ngModel"
+          placeholder="Enter password"
+        />
+        @if (pCtrl.invalid && pCtrl.touched) {
+          <div class="field-error">Password is required</div>
+        }
+      </div>
+
+      <div>
+        <label for="confirmPassword">Confirm Password</label>
+        <input
+          id="confirmPassword"
+          name="confirmPassword"
+          type="password"
+          required
+          maxlength="255"
+          [(ngModel)]="confirmPassword"
+          #cpCtrl="ngModel"
+          placeholder="Re-enter password"
+        />
+        @if (cpCtrl.touched && confirmPassword !== password) {
+          <div class="field-error">Passwords do not match</div>
+        }
+      </div>
+    </div>
+
+    <label class="checkbox">
+      <input type="checkbox" name="isActive" [(ngModel)]="isActive" />
+      Active Status
+    </label>
+
+    <div>
+      <button type="submit" [disabled]="f.invalid || saving()">
+        {{ saving() ? 'Creating...' : 'Create User Account' }}
+      </button>
+    </div>
+  </form>
+</div>
+
+<div class="card">
+  <h2>System User Accounts</h2>
+  @if (loadingUsers()) {
+    <div class="spinner"></div>
+  } @else if (users().length === 0) {
+    <p class="muted">No user accounts found.</p>
+  } @else {
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>User ID</th>
+            <th>Username</th>
+            <th>Status</th>
+            <th>Created On</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (u of users(); track u.userId) {
+            <tr>
+              <td>{{ u.userId }}</td>
+              <td><strong>{{ u.userName }}</strong></td>
+              <td>
+                <span class="badge" [class.active]="u.isActive" [class.inactive]="!u.isActive">
+                  {{ u.isActive ? 'Active' : 'Inactive' }}
+                </span>
+              </td>
+              <td>{{ u.createdOn | date: 'mediumDate' }}</td>
+              <td>
+                <button
+                  type="button"
+                  class="sm"
+                  [class.danger]="u.isActive"
+                  (click)="toggleUserActive(u)"
+                >
+                  {{ u.isActive ? 'Deactivate' : 'Activate' }}
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>

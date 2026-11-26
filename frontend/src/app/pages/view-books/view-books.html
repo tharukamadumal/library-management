@@ -1,0 +1,103 @@
+<a class="back" routerLink="/home">← Back to Home Dashboard</a>
+
+<div class="subnav">
+  <a routerLink="/books" routerLinkActive="active-link">View & Filter Books</a>
+  <a routerLink="/add-book" routerLinkActive="active-link">Add New Book</a>
+  <a routerLink="/edit-book" routerLinkActive="active-link">Edit / Delete Book</a>
+</div>
+
+<div class="card">
+  <div class="page-header">
+    <h2>📚 All Books</h2>
+    <a class="btn sm" routerLink="/add-book">+ Add New Book</a>
+  </div>
+
+  <!-- Filter Bar above table -->
+  <div class="filter-bar">
+    <div>
+      <label for="bookSearch">Search (Book Name / Author / ISBN)</label>
+      <input
+        id="bookSearch"
+        type="text"
+        [(ngModel)]="searchText"
+        placeholder="Search by title, author, or ISBN..."
+        (keyup.enter)="loadBooks()"
+      />
+    </div>
+
+    <div>
+      <label for="categoryFilter">Category</label>
+      <select id="categoryFilter" [(ngModel)]="selectedCategory" (change)="loadBooks()">
+        <option value="All">All Categories</option>
+        @for (cat of categories; track cat) {
+          <option [value]="cat">{{ cat }}</option>
+        }
+      </select>
+    </div>
+
+    <div>
+      <label for="availabilityFilter">Availability</label>
+      <select id="availabilityFilter" [(ngModel)]="selectedAvailability" (change)="loadBooks()">
+        <option value="All">All</option>
+        <option value="true">Available Only</option>
+        <option value="false">Borrowed Only</option>
+      </select>
+    </div>
+
+    <div class="filter-actions">
+      <button type="button" (click)="loadBooks()">Search</button>
+      <button type="button" class="secondary" (click)="resetFilters()">Reset</button>
+    </div>
+  </div>
+
+  <app-alert [text]="error()" [isError]="true" />
+
+  @if (loading()) {
+    <div class="spinner"></div>
+  } @else if (books().length === 0) {
+    <p class="muted">No books available.</p>
+  } @else {
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Book ID</th>
+            <th>Book Name</th>
+            <th>Author</th>
+            <th>Category</th>
+            <th>ISBN</th>
+            <th>Availability</th>
+            <th>Created On</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (b of books(); track b.bookId) {
+            <tr>
+              <td>{{ b.bookId }}</td>
+              <td><strong>{{ b.bookName }}</strong></td>
+              <td>{{ b.bookAuthor }}</td>
+              <td>{{ b.category }}</td>
+              <td><code>{{ b.isbn }}</code></td>
+              <td>
+                <span
+                  class="badge"
+                  [class.available]="b.isAvailable"
+                  [class.borrowed]="!b.isAvailable"
+                >
+                  {{ b.isAvailable ? 'Available' : 'Borrowed' }}
+                </span>
+              </td>
+              <td>{{ b.createdOn | date: 'mediumDate' }}</td>
+              <td>
+                <a class="btn secondary sm" [routerLink]="['/edit-book']" [queryParams]="{ id: b.bookId }">
+                  Edit
+                </a>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>
